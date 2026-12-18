@@ -1,16 +1,30 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "clockdrift",
+  "title": "Clock Drift",
+  "description": "Measure how much time a Raspberry Pi or computer gains or loses. Graph clock offset, network delay and temperature from a local CSV log.",
+  "category": "projects",
+  "tags": [
+    "clock drift",
+    "NTP",
+    "SNTP",
+    "Raspberry Pi",
+    "homelab",
+    "time",
+    "ppm",
+    "CSV",
+    "latency",
+    "NRC",
+    "RTC",
+    "temperature",
+    "clock offset"
+  ],
+  "icon": "activity",
+  "url": "/clockdrift/",
+  "source": "https://github.com/jsdyer/clockdrift",
   "hosting": "project",
   "access": "browser",
   "data_info": {
     "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "detail": "The browser plots your CSV log or simulated readings. An optional Python logger compares your system clock with NRC time."
   }
 }

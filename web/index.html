@@ -1,40 +1,102 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="cobalt">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <title>Measure clock drift in ppm and seconds per day · CoolCode</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
+  <link rel="icon" href="./clock.svg" type="image/svg+xml">
 </head>
 <body data-tool-id="{{TOOL_ID}}">
-  <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
-  <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+<a class="skip" href="#main">Skip to readings</a>
+<header class="wrap"><a href="https://coolcode.ca/">← CoolCode.ca</a><nav><a href="#collect">Get the logger</a><a href="{{SOURCE_URL}}">GitHub ↗</a></nav></header>
+<main class="wrap" id="main">
+  <div class="intro">
+    <div>
+      <h1><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="2.1 2.87"/><path d="M24 10V24L36 30" fill="none" stroke="currentColor" stroke-width="3"/></svg>{{TITLE}}</h1>
+      <p>{{DESCRIPTION}}</p>
+      {{COMMITMENTS}}
+    </div>
+    <div id="drop">
+      <label for="file" class="primary button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16v4h14v-4M12 16V4m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg> Open CSV<input type="file" id="file" accept=".csv,text/csv"></label>
+      <span>or drop a file here</span>
+      <small>Read in this tab only. <a href="#format">CSV format</a></small>
+    </div>
+  </div>
+  <noscript>Enable JavaScript to inspect a log. The logger and instructions below work without it.</noscript>
+  <p id="error" role="alert" hidden></p>
+  <section class="panel" aria-labelledby="name">
+    <div class="bar">
+      <div>
+        <div id="kind" class="kicker">Simulation</div>
+        <h2 id="name">Loading readings…</h2>
+        <p id="dates" class="minor"></p>
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
+      <div class="controls"><label>Try a simulation<select id="examples"></select></label>
+        <label>Window<select id="window"><option value="0">Full log</option><option value="24">Last 24 h</option><option value="6">Last 6 h</option></select></label>
+      </div>
+    </div>
+    <div class="stats" aria-live="polite">
+      <div><h3>Drift per day</h3><strong id="day">—</strong><small id="direction"></small></div>
+      <div><h3>Rate · ppm</h3><strong id="ppm">—</strong><small>Parts per million</small></div>
+      <div><h3>Last offset</h3><strong id="offset">—</strong><small id="sign">Device minus reference</small></div>
+      <div><h3>Readings</h3><strong id="count">—</strong><small id="removed"></small></div>
+    </div>
+    <div class="tuning">
+      <details id="filters">
+        <summary>Filter delay &amp; detect jumps</summary>
+        <div class="controls">
+          <label>Max delay (ms)<input id="limit" type="number" min="0" step="any" placeholder="Any"></label>
+          <label>Flag jumps ≥ (ms)<input id="jump" type="number" min="0" step="any"></label>
+          <button id="reset">Reset filters</button>
+        </div>
+        <p class="minor">A delay limit also excludes rows with unknown delay. Jumps compare consecutive included offsets, even across long gaps.</p>
+      </details>
+      <button id="save">Download visible CSV ↓</button>
+    </div>
+    <div id="notice" hidden><span role="status" id="message"></span> <button id="segment" hidden></button></div>
+    <div id="plot">
+      <div class="key"><h3>Clock offset <span>ms</span></h3><span id="legend">Linear fit</span></div>
+      <div id="chart"><canvas id="primary" aria-label="Device minus reference offset by time. Use the reading slider below to inspect every point."></canvas></div>
+      <div class="key"><h3 id="lowerTitle">Round-trip delay</h3><div role="group" aria-label="Second graph"><button id="rtt" aria-pressed="true">Delay</button><button id="temp" aria-pressed="false">Temperature</button></div></div>
+      <canvas id="secondary" aria-label="Secondary series for the same times as the offset graph"></canvas>
+      <div class="inspect">
+        <div class="cursor"><label for="reading">Inspect reading <span id="index"></span></label><input type="range" id="reading" min="0" value="0"></div>
+        <div id="values"><time id="when"></time> <span id="device"></span> <span id="network"></span> <span id="thermal"></span></div>
+      </div>
+    </div>
+    <div id="plain" role="status"></div>
+  </section>
+  <div class="help">
+    <section id="collect">
+      <div class="kicker">On your computer</div>
+      <h2>Log a week of readings</h2>
+      <p>Save the optional <a href="./clock_logger.py" download="clock_logger.py">Python logger ↓</a> and run it in a terminal from the download folder. It uses Python 3.9 or later with no extra packages.</p>
+      <code>python3 clock_logger.py readings.csv</code>
+      <p>It contacts <a href="https://nrc.canada.ca/en/node/1319">Canada’s NRC time service</a> once an hour over UDP 123. The server receives your IP address and a timestamp. The script leaves your clock settings alone.</p>
+      <p>Keep the computer awake. Stop early with Ctrl+C, then open the CSV above. Add <code>--pi-temp</code> for Linux thermal zone 0 if available, or <code>--count 25</code> for a day.</p>
+      <p class="minor">Building a Pi display? Try <a href="https://coolcode.ca/stationkit/">Station Kit ↗</a></p>
     </section>
-    <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
-  </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
+    <section id="format">
+      <div class="kicker">In this browser</div>
+      <h2>Bring a CSV log</h2>
+      <p>Use one row per observation, with a timestamp including seconds and time zone. Positive offset means the device is ahead. Use a separate file for each device and reference.</p>
+      <code>timestamp,offset_ms<br>2026-11-01T00:00:00Z,5<br>2026-11-01T12:00:00Z,48.2<br>2026-11-02T00:00:00Z,91.4</code>
+      <p>Optional columns are <code>rtt_ms</code>, <code>temperature_c</code> and <code>reference</code>. Missing readings stay blank. <span id="limits"></span></p>
+      <p class="minor">Download either simulation as a template. Files stay in tab memory. Reload to discard your readings.</p>
+    </section>
+  </div>
+  <details class="method">
+    <summary>How to read the result</summary>
+    <p>A clock can be 5 ms ahead and stay there. Its offset is +5 ms and its drift is zero. In the three-line example, the clock gains 86.4 ms over 24 hours, or +1 part per million.</p>
+    <p>We fit a straight line through all visible offsets by least squares. The slope in milliseconds per millisecond times 86,400 gives seconds gained per day. The same slope times a million gives ppm. A short interval can exaggerate network noise.</p>
+    <p>The logger reverses the usual <a href="https://www.rfc-editor.org/rfc/rfc5905#section-8">NTP offset sign</a> to show your device relative to the reference. Uneven network delays and system clock corrections can change the trend. Use this unauthenticated comparison to explore behaviour. It cannot establish hardware accuracy or prove a temperature effect.</p>
+  </details>
+  <!-- common-use-links -->
+</main>
+<footer class="wrap"><span>By Jeffrey Dyer</span><a href="{{SOURCE_URL}}#csv-and-interpretation">Calculation details ↗</a>{{ISSUE_LINK}}</footer>
 </body>
 </html>
