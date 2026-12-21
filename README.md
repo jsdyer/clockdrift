@@ -40,6 +40,12 @@ This synthetic device gains 86.4 ms in one day, about 1 ppm. A steady offset of 
 - The chart fits offset against elapsed milliseconds by ordinary least squares. Multiply slope by 1,000,000 for ppm, or 86,400 for seconds per day. This describes the running system clock, including ongoing corrections. Two readings give an endpoint slope. Collect more points over a longer period before drawing conclusions. Time windows end at the last log entry. A delay limit excludes missing delay as well as higher values.
 - The default jump threshold is an absolute 100 ms between consecutive included readings. It is a flag for inspection. Normal drift across a long gap or a noisy sample can also trigger it. A fit is withheld across flagged jumps. Select the last segment or adjust the threshold. Temperature and offset moving together do not establish cause.
 
+### Compare two readings
+
+Choose **Pin reading**, then move the slider or select another point on either graph. The shaded interval runs from the earlier reading to the later one, even when you pin the later reading first. Changes are the later value minus the earlier one. Optional quantities need both values. A flagged jump inside the interval is called out. The full-window trend and exported CSV still use every visible row.
+
+**Largest step** pins the pair of consecutive visible readings with the largest absolute difference in offset. **Peak delay** selects the highest recorded round-trip delay, retaining an existing pin. Ties go to the first occurrence. Changing the log, window, segment or filters clears the pin.
+
 ## Expand or customize
 
 Edit `web/config.mjs` to change the import limits, initial jump threshold or preset list. For example append `{name: 'Workshop · 2 days', hours: 48, ppm: 0.3, step: null}`. Each hour adds a synthetic reading. A numeric step adds 280 ms beginning at that hour. Rebuild and retest before committing. Inputs are processed in tab memory with no application storage or uploads. Reload to discard a file. The browser never runs the logger. CoolCode's standard page navigation, search and visit counter operate separately. The app has no backend, API credentials, scheduled collector or refresh requirement.

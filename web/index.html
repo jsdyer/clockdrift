@@ -12,17 +12,21 @@
 </head>
 <body data-tool-id="{{TOOL_ID}}">
 <a class="skip" href="#main">Skip to readings</a>
-<header class="wrap"><a href="https://coolcode.ca/">← CoolCode.ca</a><nav><a href="#collect">Get the logger</a><a href="{{SOURCE_URL}}">GitHub ↗</a></nav></header>
+<header class="wrap"><a href="https://coolcode.ca/">← CoolCode.ca</a><nav><a href="#collect">Get the logger</a><a href="{{SOURCE_URL}}">GitHub<svg aria-hidden="true" class="external" viewBox="0 0 16 16"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></nav></header>
 <main class="wrap" id="main">
   <div class="intro">
-    <div>
-      <h1><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="2.1 2.87"/><path d="M24 10V24L36 30" fill="none" stroke="currentColor" stroke-width="3"/></svg>{{TITLE}}</h1>
+    <div class="heading">
+      <div class="inscription">Timekeeping lab</div>
+      <h1>{{TITLE}}</h1>
+    </div>
+    <div class="movement" aria-hidden="true"></div>
+    <div class="blurb">
       <p>{{DESCRIPTION}}</p>
       {{COMMITMENTS}}
     </div>
     <div id="drop">
       <label for="file" class="primary button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16v4h14v-4M12 16V4m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg> Open CSV<input type="file" id="file" accept=".csv,text/csv"></label>
-      <span>or drop a file here</span>
+      <span>or drop it here</span>
       <small>Read in this tab only. <a href="#format">CSV format</a></small>
     </div>
   </div>
@@ -59,14 +63,20 @@
     </div>
     <div id="notice" hidden><span role="status" id="message"></span> <button id="segment" hidden></button></div>
     <div id="plot">
-      <div class="key"><h3>Clock offset <span>ms</span></h3><span id="legend">Linear fit</span></div>
-      <div id="chart"><canvas id="primary" aria-label="Device minus reference offset by time. Use the reading slider below to inspect every point."></canvas></div>
-      <div class="key"><h3 id="lowerTitle">Round-trip delay</h3><div role="group" aria-label="Second graph"><button id="rtt" aria-pressed="true">Delay</button><button id="temp" aria-pressed="false">Temperature</button></div></div>
-      <canvas id="secondary" aria-label="Secondary series for the same times as the offset graph"></canvas>
       <div class="inspect">
         <div class="cursor"><label for="reading">Inspect reading <span id="index"></span></label><input type="range" id="reading" min="0" value="0"></div>
         <div id="values"><time id="when"></time> <span id="device"></span> <span id="network"></span> <span id="thermal"></span></div>
       </div>
+      <div class="markers">
+        <button id="pin">Pin reading</button>
+        <button id="step">Largest step</button>
+        <button id="slowest">Peak delay</button>
+      </div>
+      <p class="guide" id="compare" role="status">Pin a reading, then select another to measure the change.</p>
+      <div class="key"><h3>Clock offset <span>ms</span></h3><span id="legend">Linear fit</span></div>
+      <div id="chart"><canvas id="primary" aria-label="Device minus reference offset by time. Use the reading slider above to inspect every point."></canvas></div>
+      <div class="key"><h3 id="lowerTitle">Round-trip delay</h3><div role="group" aria-label="Second graph"><button id="rtt" aria-pressed="true">Delay</button><button id="temp" aria-pressed="false">Temperature</button></div></div>
+      <canvas id="secondary" aria-label="Secondary series for the same times as the offset graph"></canvas>
     </div>
     <div id="plain" role="status"></div>
   </section>
@@ -78,7 +88,7 @@
       <code>python3 clock_logger.py readings.csv</code>
       <p>It contacts <a href="https://nrc.canada.ca/en/node/1319">Canada’s NRC time service</a> once an hour over UDP 123. The server receives your IP address and a timestamp. The script leaves your clock settings alone.</p>
       <p>Keep the computer awake. Stop early with Ctrl+C, then open the CSV above. Add <code>--pi-temp</code> for Linux thermal zone 0 if available, or <code>--count 25</code> for a day.</p>
-      <p class="minor">Building a Pi display? Try <a href="https://coolcode.ca/stationkit/">Station Kit ↗</a></p>
+      <p class="minor">Building a Pi display? Try <a href="https://coolcode.ca/stationkit/">Station Kit<svg aria-hidden="true" class="external" viewBox="0 0 16 16"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a></p>
     </section>
     <section id="format">
       <div class="kicker">In this browser</div>
@@ -92,11 +102,12 @@
   <details class="method">
     <summary>How to read the result</summary>
     <p>A clock can be 5 ms ahead and stay there. Its offset is +5 ms and its drift is zero. In the three-line example, the clock gains 86.4 ms over 24 hours, or +1 part per million.</p>
+    <p>Pin a reading and choose another on either graph. Changes run from the earlier sample to the later one. Largest step selects the two consecutive visible readings with the greatest absolute offset change. A gap between readings can make that change look large. Peak delay finds the first highest round-trip time.</p>
     <p>We fit a straight line through all visible offsets by least squares. The slope in milliseconds per millisecond times 86,400 gives seconds gained per day. The same slope times a million gives ppm. A short interval can exaggerate network noise.</p>
     <p>The logger reverses the usual <a href="https://www.rfc-editor.org/rfc/rfc5905#section-8">NTP offset sign</a> to show your device relative to the reference. Uneven network delays and system clock corrections can change the trend. Use this unauthenticated comparison to explore behaviour. It cannot establish hardware accuracy or prove a temperature effect.</p>
   </details>
   <!-- common-use-links -->
 </main>
-<footer class="wrap"><span>By Jeffrey Dyer</span><a href="{{SOURCE_URL}}#csv-and-interpretation">Calculation details ↗</a>{{ISSUE_LINK}}</footer>
+<footer class="wrap"><span>By Jeffrey Dyer</span><a href="{{SOURCE_URL}}#csv-and-interpretation">Calculation details<svg aria-hidden="true" class="external" viewBox="0 0 16 16"><path d="M3 13L13 3M4 3H13V12" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>{{ISSUE_LINK}}</footer>
 </body>
 </html>

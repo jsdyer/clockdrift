@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {analyze, parseCSV, simulate, toCSV} from '../web/model.mjs';
+import {analyze, parseCSV, simulate, toCSV, landmarks, interval} from '../web/model.mjs';
 import {presets} from '../web/config.mjs';
 const header='timestamp,offset_ms\n';
 const readings=parseCSV(header+'2026-01-01T00:00:00Z,5\n2026-01-01T12:00:00Z,48.2\n2026-01-02T00:00:00Z,91.4');
@@ -57,4 +57,24 @@ test('expand beyond the original presets without changing the importer',()=>{
   assert.equal(more.length,433);
   assert.deepEqual(parseCSV(toCSV(more)),more);
   assert.ok(analyze(more,{delay:40}).removed>0);
+});
+test('pin comparison uses actual elapsed time, chronological order and both values',()=>{
+  const data=analyze([
+    {time:1000,offset:-10,rtt:2,temp:25},
+    {time:1200,offset:100,rtt:6,temp:24},
+    {time:1450,offset:90,rtt:null,temp:23}
+  ]);
+  assert.deepEqual(interval(data,2,0),{
+    first:0,last:2,elapsed:450,offset:100,rtt:null,temp:-2,flagged:true
+  });
+  assert.equal(interval(data,0,1).rtt,4);
+  assert.equal(interval(data,1,2).flagged,false);
+  assert.equal(interval(data,1,1),null);
+});
+test('landmarks honour the earliest tie, filters, missing values and short logs',()=>{
+  const data=[{time:0,offset:0,rtt:null},{time:1,offset:-3,rtt:7},{time:3,offset:0,rtt:7}];
+  assert.deepEqual(landmarks(data),{step:1,slowest:1});
+  assert.deepEqual(landmarks(analyze(data,{delay:7}).rows),{step:1,slowest:0});
+  assert.deepEqual(landmarks(data.slice(0,1)),{step:null,slowest:null});
+  assert.deepEqual(landmarks(analyze([],{hours:6}).rows),{step:null,slowest:null});
 });

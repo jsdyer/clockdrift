@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 428 242" fill="none">
+  <defs>
+    <linearGradient id="steel" x2=".82" y2=".74">
+      <stop stop-color="#5e787a"/><stop offset=".28" stop-color="#fdfcf1"/>
+      <stop offset=".42" stop-color="#859298"/><stop offset=".62" stop-color="#e7e9df"/>
+      <stop offset=".9" stop-color="#879696"/><stop offset="1" stop-color="#46565a"/>
+    </linearGradient>
+    <linearGradient id="gilt" x2="1" y2="1">
+      <stop stop-color="#975d28"/><stop offset=".37" stop-color="#ffe7a1"/>
+      <stop offset=".58" stop-color="#dda459"/><stop offset="1" stop-color="#86421f"/>
+    </linearGradient>
+    <linearGradient id="face" x2=".3" y2="1">
+      <stop stop-color="#36464b"/><stop offset=".6" stop-color="#122934"/><stop offset="1" stop-color="#0c171d"/>
+    </linearGradient>
+    <g id="gear" stroke="url(#gilt)">
+      <circle r="53" stroke-width="17" stroke-dasharray="7.57 7.57" transform="rotate(2)"/>
+      <circle r="45" stroke-width="12"/>
+      <path d="M-44 0H44M-22 38L22-38M-22-38L22 38" stroke-width="8"/>
+      <circle r="12" stroke-width="10"/><circle r="6" fill="#152930" stroke-width="3"/>
+    </g>
+    <g id="quarter" stroke="#fff7da">
+      <path d="M0-81v12M81 0H69" stroke-width="5"/>
+      <path d="M37-64l4-7M64-37l7-4" stroke-width="4"/>
+    </g>
+    <g id="rivet">
+      <circle r="4.7" fill="url(#steel)" stroke-width="1.6" stroke="#0d2025"/>
+      <path d="M-2 2L2-2" stroke="#405259" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <g stroke="#527074" opacity=".53" stroke-width="1">
+    <path d="M15 116H415M218 0V242M57 36H400M27 202H399M332 7V230M108 4V229" stroke-dasharray="5 5"/>
+    <circle cx="76" cy="105" r="61"/><circle cx="339" cy="149" r="76"/>
+    <path d="M5 60H79M22 152H127M278 85H413M16 57V63M388 79V91M19 199V205M16 202H22"/>
+  </g>
+  <path d="M16 110H33V86H50V110H68V86H85V110H103V86H122V110H153M286 62H321V38H341V62H371V38H391V62H418" stroke="#d64a1b" stroke-width="3"/>
+  <g transform="translate(348 146)">
+    <use href="#gear" y="3"/><use href="#gear"/><use href="#rivet"/>
+  </g>
+  <g transform="translate(301 211) scale(.54) rotate(3)">
+    <use href="#gear"/><use href="#rivet"/>
+  </g>
+  <g transform="translate(94 166) scale(.9) rotate(-10)">
+    <use href="#gear"/><use href="#rivet"/>
+  </g>
+  <g transform="translate(101 82) scale(.51) rotate(15)">
+    <use href="#gear"/><use href="#rivet"/>
+  </g>
+  <g transform="translate(211 119)">
+    <circle cy="7" r="106" fill="#1a2729" stroke="#1a2729" stroke-width="4"/>
+    <circle r="107" fill="url(#steel)" stroke="#172c32" stroke-width="3"/>
+    <circle r="98" stroke="#6d7a78" stroke-width="1.5"/>
+    <circle r="93" stroke="#101d24" stroke-width="6" fill="url(#face)"/>
+    <circle r="87" stroke="#f8eace" stroke-width="1"/>
+    <circle r="81" stroke="#ffedca" stroke-width="6.4" stroke-dasharray="1.65 6.8323" transform="rotate(-.58)"/>
+    <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/>
+    <use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+    <use href="#rivet" x="-72" y="-70"/><use href="#rivet" x="72" y="70"/>
+    <use href="#rivet" x="72" y="-70"/><use href="#rivet" x="-72" y="70"/>
+    <g fill="#fff1d5" text-anchor="middle" font-family="sans-serif" font-size="16" font-weight="bold">
+      <text y="-51">12</text><text x="57" y="6">3</text>
+      <text x="-57" y="6">9</text><text y="65">6</text>
+    </g>
+    <g transform="translate(0 33)">
+      <circle r="16" stroke="url(#gilt)" stroke-width="2"/>
+      <circle r="12" stroke="#afc7c8" stroke-width="3" stroke-dasharray="1.1 5.183"/>
+      <path d="M0 0L5 9" stroke="#fc5b22" stroke-width="2"/><circle r="2" fill="#f59d5a"/>
+    </g>
+    <path d="M-41-29L4-5L2 6L-39-18L-47-29Z" fill="#fbe8b6" stroke="#0c1f25" stroke-width="1.6"/>
+    <path d="M-3-3L60-37L50-26L2 5Z" fill="#fff6dd" stroke="#0c1f25" stroke-width="1.6"/>
+    <path d="M-8 22L29-78" stroke="#ff5c23" stroke-width="3"/>
+    <circle r="8" stroke="#102227" stroke-width="1.8" fill="url(#gilt)"/><circle r="3" fill="#cf411c"/>
+  </g>
+</svg>

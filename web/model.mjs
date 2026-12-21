@@ -68,7 +68,7 @@ export function toCSV(rows) {
 }
 
 export function analyze(data,{jump=limits.jumpMs, delay=null, hours=null, lastSegment=false}={}) {
-  const cutoff=hours==null ? -Infinity : data.at(-1).time-hours*3600000;
+  const cutoff=!data.length || hours==null ? -Infinity : data.at(-1).time-hours*3600000;
   let rows=data.filter(r=>r.time>=cutoff && (delay==null || (r.rtt!==null && r.rtt<=delay)));
   const removed=data.length-rows.length;
   const jumps=[];
@@ -89,4 +89,27 @@ export function analyze(data,{jump=limits.jumpMs, delay=null, hours=null, lastSe
   });
   const slope=xy/xx;
   return {...result,ppm:slope*1e6,day:slope*86400,base:my-slope*mx};
+}
+
+// Indices refer to the visible samples. Keep the first occurrence on a tie.
+export function landmarks(rows) {
+  let step=null, slowest=null;
+  for (let i=0;i<rows.length;i++){
+    if(rows[i].rtt!=null && (slowest===null || rows[i].rtt>rows[slowest].rtt)) slowest=i;
+    if(i && (step===null || Math.abs(rows[i].offset-rows[i-1].offset)>
+      Math.abs(rows[step].offset-rows[step-1].offset))) step=i;
+  }
+  return {step,slowest};
+}
+
+export function interval({rows,jumps},a,b) {
+  const first=Math.min(a,b), last=Math.max(a,b);
+  const start=rows[first], end=rows[last];
+  if(!start || !end || a===b) return null;
+  const delta=key=>start[key]==null || end[key]==null ? null : end[key]-start[key];
+  return {
+    first,last,elapsed:end.time-start.time,
+    offset:delta('offset'),rtt:delta('rtt'),temp:delta('temp'),
+    flagged:jumps.some(index=>index>first && index<=last)
+  };
 }

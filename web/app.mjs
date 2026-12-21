@@ -1,5 +1,5 @@
 import {limits, presets} from './config.mjs';
-import {simulate, parseCSV, analyze, toCSV} from './model.mjs';
+import {simulate, parseCSV, analyze, toCSV, landmarks, interval} from './model.mjs';
 
 const $ = id=>document.getElementById(id);
 const show = (id, value)=>{$(id).textContent=value;};
@@ -11,6 +11,7 @@ const fmt = (v, digits=3, signed=false)=>{
 };
 const stamp = t=>new Date(t).toISOString().replace('T',' ').replace('.000Z','Z').replace('Z',' UTC');
 let data=[], result, metric='rtt', lastSegment=false, loadId=0, selected=0;
+let anchor=null, marks={};
 const styles={offset:'#ff9966',rtt:'#66e0d2',temp:'#dbb8ff'};
 const pad=65, right=12;
 
@@ -66,6 +67,17 @@ function draw(id,key) {
     ctx.textAlign=!ticks?'center':i===0?'left':i===ticks?'right':'center';
     ctx.fillText(label,px,h-8,Math.min(76,width/Math.max(1,ticks)*.79));
   }
+  if(anchor!==null){
+    const pinX=x(anchor), cursorX=x(selected);
+    ctx.fillStyle='#ffe99918';
+    ctx.fillRect(Math.min(pinX,cursorX),10,Math.abs(pinX-cursorX),end-10);
+    line(pinX,8,pinX,end,'#ffe08c',1.5,[5,2]);
+    const pinned=rows[anchor][key];
+    if(pinned!=null){
+      ctx.fillStyle='#ffe08c';
+      ctx.fillRect(pinX-4,y(pinned)-4,8,8);
+    }
+  }
   if(key==='offset' && ppm!=null) line(pad,y(base),w-right,y(base+elapsed*ppm/1e6),'#d9e2eb',1.5,[6,5]);
   const breaks=new Set(jumps);
   if(key==='offset'){
@@ -107,16 +119,41 @@ function redraw(){
   });
 }
 
+function comparison() {
+  const active=anchor!==null;
+  $('pin').setAttribute('aria-pressed',String(active));
+  show('pin',active?'Unpin #'+(anchor+1):'Pin reading');
+  if(!active){
+    show('compare',result.rows.length>1?'Pin a reading, then choose another on the graph or slider to compare.':'Select at least two readings to compare.');
+    return;
+  }
+  const change=interval(result,anchor,selected);
+  if(!change){
+    show('compare','Pinned at '+stamp(result.rows[anchor].time)+'. Choose another reading to compare.');
+    return;
+  }
+  const {first,last,elapsed,offset,rtt,temp,flagged}=change;
+  const span=elapsed<1000 ? elapsed+' ms' : elapsed<60000 ? fmt(elapsed/1000)+' s' :
+    elapsed<3600000 ? fmt(elapsed/60000)+' min' : fmt(elapsed/3600000)+' h';
+  const parts=['#'+(first+1)+' → #'+(last+1)+' in '+span,'Offset change '+fmt(offset,6,true)+' ms'];
+  if(rtt!==null) parts.push('Delay change '+fmt(rtt,6,true)+' ms');
+  if(temp!==null) parts.push('Temp change '+fmt(temp,3,true)+' °C');
+  if(flagged) parts.push('Includes a possible clock jump');
+  show('compare',parts.join(' · '));
+}
+
 function inspect(i){
   selected=i;
   const row=result.rows[i];
   $('reading').value=i;
   show('index',i+1);
+  $('when').dateTime=new Date(row.time).toISOString();
   show('when',stamp(row.time));
   show('device','Offset '+fmt(row.offset,6,true)+' ms');
   show('network','Delay '+(row.rtt===null?'—':fmt(row.rtt,6)+' ms'));
   show('thermal','Temp '+(row.temp===null?'—':fmt(row.temp)+' °C'));
   $('reading').setAttribute('aria-valuetext',['when','device','network','thermal'].map(k=>$(k).textContent).join(', '));
+  comparison();
   redraw();
 }
 
@@ -134,6 +171,11 @@ function filter(){
   result=analyze(invalid ? [] : data,{hours:+$('window').value||null,jump,delay,lastSegment});
   const {rows,jumps,ppm,day,removed,cropped}=result;
   const n=rows.length, last=rows.at(-1);
+  anchor=null;
+  marks=landmarks(rows);
+  $('step').disabled=marks.step===null;
+  $('pin').disabled=n<2;
+  $('slowest').disabled=marks.slowest===null;
   $('save').disabled=!n;
   $('plot').hidden=!n;
   $('notice').hidden=!jumps.length && n>1 && !cropped;
@@ -214,6 +256,18 @@ $('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');openL
 for(const id of ['limit','jump','window']) $(id).oninput=()=>{lastSegment=false;filter();};
 $('segment').onclick=()=>{lastSegment=!lastSegment;filter();};
 $('reset').onclick=reset;
+$('pin').onclick=()=>{
+  anchor=anchor===null?selected:null;
+  inspect(selected);
+};
+$('step').onclick=()=>{
+  anchor=marks.step-1;
+  inspect(marks.step);
+};
+$('slowest').onclick=()=>{
+  chooseMetric('rtt');
+  inspect(marks.slowest);
+};
 $('reading').oninput=e=>inspect(+e.target.value);
 for(const m of ['rtt','temp']) $(m).onclick=()=>chooseMetric(m);
 for(const canvas of [$('primary'),$('secondary')]){
